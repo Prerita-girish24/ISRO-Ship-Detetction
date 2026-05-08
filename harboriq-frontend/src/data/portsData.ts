@@ -1,0 +1,145 @@
+export const ports = [
+  {
+    id: "deendayal-port",
+    name: "Deendayal Port",
+    state: "Gujarat",
+    coast: "West Coast",
+    cargo: "Petroleum, General Cargo",
+    description:
+      "India's largest port by cargo volume and a major petroleum handling hub.",
+    lat: 23.0333,
+    lng: 70.2167,
+  },
+  {
+    id: "mumbai-port-trust",
+    name: "Mumbai Port Trust",
+    state: "Maharashtra",
+    coast: "West Coast",
+    cargo: "General Cargo, Containers",
+    description:
+      "One of India's oldest ports handling diversified maritime trade.",
+    lat: 18.9497,
+    lng: 72.8355,
+  },
+  {
+    id: "jnpt",
+    name: "Jawaharlal Nehru Port Trust (JNPT)",
+    state: "Maharashtra",
+    coast: "West Coast",
+    cargo: "Containers",
+    description:
+      "India's largest container port and a major logistics gateway.",
+    lat: 18.95,
+    lng: 72.95,
+  },
+  {
+    id: "mormugao-port",
+    name: "Mormugao Port",
+    state: "Goa",
+    coast: "West Coast",
+    cargo: "Iron Ore, Coal",
+    description:
+      "Strategically important for iron ore exports and bulk cargo movement.",
+    lat: 15.4167,
+    lng: 73.8,
+  },
+  {
+    id: "new-mangalore-port",
+    name: "New Mangalore Port",
+    state: "Karnataka",
+    coast: "West Coast",
+    cargo: "Petroleum, Fertilizers",
+    description:
+      "A major port supporting Karnataka's industrial and petroleum trade.",
+    lat: 12.9141,
+    lng: 74.856,
+  },
+  {
+    id: "cochin-port",
+    name: "Cochin Port",
+    state: "Kerala",
+    coast: "West Coast",
+    cargo: "Spices, Petroleum",
+    description:
+      "An important maritime gateway for southern India and international shipping.",
+    lat: 9.9667,
+    lng: 76.2667,
+  },
+  {
+    id: "chennai-port",
+    name: "Chennai Port",
+    state: "Tamil Nadu",
+    coast: "East Coast",
+    cargo: "Containers, Automobiles",
+    description:
+      "One of India's busiest ports handling containers and automobile exports.",
+    lat: 13.0827,
+    lng: 80.2707,
+  },
+  {
+    id: "kamarajar-port",
+    name: "Kamarajar Port",
+    state: "Tamil Nadu",
+    coast: "East Coast",
+    cargo: "Coal, Automobiles",
+    description:
+      "India's first corporatized major port focused on bulk cargo.",
+    lat: 13.25,
+    lng: 80.35,
+  },
+  {
+    id: "voc-port",
+    name: "V. O. Chidambaranar Port",
+    state: "Tamil Nadu",
+    coast: "East Coast",
+    cargo: "Fertilizers, Petrochemicals",
+    description:
+      "A rapidly growing southern port supporting industrial cargo operations.",
+    lat: 8.7642,
+    lng: 78.1348,
+  },
+  {
+    id: "visakhapatnam-port",
+    name: "Visakhapatnam Port",
+    state: "Andhra Pradesh",
+    coast: "East Coast",
+    cargo: "Iron Ore, Coal",
+    description:
+      "India's deepest major port with strong export and industrial significance.",
+    lat: 17.6868,
+    lng: 83.2185,
+  },
+  {
+    id: "paradip-port",
+    name: "Paradip Port",
+    state: "Odisha",
+    coast: "East Coast",
+    cargo: "Coal, Crude Oil",
+    description:
+      "A critical bulk cargo and energy trade port on India's eastern coast.",
+    lat: 20.3167,
+    lng: 86.6167,
+  },
+  {
+    id: "kolkata-port",
+    name: "Syama Prasad Mookerjee Port",
+    state: "West Bengal",
+    coast: "Riverine Port",
+    cargo: "Containers, Jute",
+    description:
+      "India's oldest operational riverine port serving eastern trade routes.",
+    lat: 22.5411,
+    lng: 88.3069,
+  },
+  {
+    id: "port-blair-port",
+    name: "Port Blair Port",
+    state: "Andaman & Nicobar Islands",
+    coast: "Bay of Bengal",
+    cargo: "General Cargo",
+    description:
+      "A strategic maritime hub connecting island territories with mainland India.",
+    lat: 11.6234,
+    lng: 92.7265,
+  },
+];

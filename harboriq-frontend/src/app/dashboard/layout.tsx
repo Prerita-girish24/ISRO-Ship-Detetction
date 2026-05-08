@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 
-import { LayoutDashboard, Radar, Ship, FileText, LogOut } from "lucide-react";
+import { LayoutDashboard, Map, Ship, LogOut } from "lucide-react";
 
 import { logout } from "@/lib/auth";
 
@@ -19,6 +19,8 @@ export default function DashboardLayout({
 }) {
   const router = useRouter();
 
+  const pathname = usePathname();
+
   const handleLogout = async () => {
     try {
       await logout();
@@ -31,11 +33,19 @@ export default function DashboardLayout({
     }
   };
 
+  const navItemClass = (active: boolean) =>
+    `flex items-center gap-3 px-4 py-3 rounded-2xl border transition
+    ${
+      active
+        ? "bg-white/10 border-white/10 text-white"
+        : "border-transparent text-gray-400 hover:text-white hover:bg-white/5"
+    }`;
+
   return (
     <ProtectedRoute>
       <div className="min-h-screen bg-black text-white flex">
         {/* Sidebar */}
-        <aside className="w-72 border-r border-white/10 bg-white/[0.03] backdrop-blur-2xl p-6 flex flex-col justify-between">
+        <aside className="w-72 border-r border-white/10 bg-[#050816] p-6 flex flex-col justify-between">
           <div>
             {/* Logo */}
             <Link href="/">
@@ -50,36 +60,35 @@ export default function DashboardLayout({
 
             {/* Navigation */}
             <nav className="mt-12 space-y-3">
+              {/* Dashboard */}
               <Link
                 href="/dashboard"
-                className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-transparent hover:border-white/10 transition"
+                className={navItemClass(pathname === "/dashboard")}
               >
                 <LayoutDashboard size={20} />
                 Dashboard
               </Link>
 
+              {/* Explore Ports */}
               <Link
-                href="/dashboard/analytics"
-                className="flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-white/10 border border-transparent hover:border-white/10 transition text-gray-300 hover:text-white"
+                href="/dashboard/ports"
+                className={navItemClass(
+                  pathname.startsWith("/dashboard/ports"),
+                )}
               >
-                <Radar size={20} />
-                Analytics
+                <Map size={20} />
+                Explore Ports
               </Link>
 
+              {/* Detections */}
               <Link
                 href="/dashboard/detections"
-                className="flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-white/10 border border-transparent hover:border-white/10 transition text-gray-300 hover:text-white"
+                className={navItemClass(
+                  pathname.startsWith("/dashboard/detections"),
+                )}
               >
                 <Ship size={20} />
                 Detections
-              </Link>
-
-              <Link
-                href="/dashboard/reports"
-                className="flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-white/10 border border-transparent hover:border-white/10 transition text-gray-300 hover:text-white"
-              >
-                <FileText size={20} />
-                Reports
               </Link>
             </nav>
           </div>
@@ -94,15 +103,17 @@ export default function DashboardLayout({
           </button>
         </aside>
 
-        {/* Main Content */}
+        {/* Main */}
         <main className="flex-1 flex flex-col">
           {/* Topbar */}
-          <header className="h-20 border-b border-white/10 flex items-center justify-between px-8 bg-black/30 backdrop-blur-xl">
+          <header className="h-20 border-b border-white/10 flex items-center justify-between px-8 bg-black/40 backdrop-blur-xl">
             <div>
-              <h2 className="text-2xl font-semibold">Intelligence Dashboard</h2>
+              <h2 className="text-2xl font-semibold">
+                HarborIQ Intelligence System
+              </h2>
 
               <p className="text-gray-500 text-sm mt-1">
-                HarborIQ Maritime Monitoring System
+                Maritime Geospatial Monitoring Platform
               </p>
             </div>
 
@@ -124,6 +135,7 @@ export default function DashboardLayout({
           <div className="flex-1 p-8 overflow-y-auto">{children}</div>
         </main>
       </div>
+
       <AIAssistant />
     </ProtectedRoute>
   );
