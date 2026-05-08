@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Upload, Loader2 } from "lucide-react";
+import Image from "next/image";
 
 export default function DetectionsPage() {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
@@ -82,7 +83,7 @@ export default function DetectionsPage() {
               <button
                 onClick={handleUpload}
                 disabled={loading}
-                className="bg-blue-600 hover:bg-blue-700 transition-all duration-300 px-8 py-4 rounded-2xl flex items-center gap-3 text-lg font-medium"
+                className="bg-blue-600 hover:bg-blue-700 transition-all duration-300 px-8 py-4 rounded-2xl flex items-center gap-3 text-lg font-medium text-white"
               >
                 {loading ? (
                   <>
@@ -106,32 +107,36 @@ export default function DetectionsPage() {
           </h2>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Original */}
+            {/* Original Image */}
             <div>
               <h3 className="text-xl font-semibold mb-4 text-blue-400">
                 Original Image
               </h3>
 
-              <div className="rounded-2xl overflow-hidden border border-gray-800">
-                <img
+              <div className="relative w-full h-[500px] rounded-2xl overflow-hidden border border-gray-800">
+                <Image
                   src={preview}
                   alt="Original"
-                  className="w-full h-[500px] object-cover"
+                  fill
+                  className="object-cover"
+                  unoptimized
                 />
               </div>
             </div>
 
-            {/* Detection */}
+            {/* Detection Result */}
             <div>
               <h3 className="text-xl font-semibold mb-4 text-green-400">
                 Detection Result
               </h3>
 
-              <div className="rounded-2xl overflow-hidden border border-gray-800">
-                <img
+              <div className="relative w-full h-[500px] rounded-2xl overflow-hidden border border-gray-800">
+                <Image
                   src={`http://127.0.0.1:8000${resultImage}`}
                   alt="Detection Result"
-                  className="w-full h-[500px] object-cover"
+                  fill
+                  className="object-cover"
+                  unoptimized
                 />
               </div>
             </div>
