@@ -1,7 +1,6 @@
 "use client";
 
 import CountUp from "react-countup";
-import { motion } from "framer-motion";
 
 const stats = [
   {
@@ -15,60 +14,42 @@ const stats = [
     suffix: "+",
   },
   {
-    title: "Monthly Reports Parsed",
-    value: 12,
-    suffix: "",
-  },
-  {
     title: "Cargo Throughput",
     value: 8.96,
     suffix: " MMT",
+  },
+  {
+    title: "Detection Accuracy",
+    value: 81,
+    suffix: "%",
   },
 ];
 
 export default function Stats() {
   return (
-    <section className="relative z-10 py-24 px-6">
-
-      <div className="max-w-7xl mx-auto">
-
-        <motion.h2
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-5xl font-bold text-center mb-16"
-        >
-          Maritime Intelligence Metrics
-        </motion.h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-
+    <section className="relative z-10 px-6 pb-24">
+      <div className="max-w-6xl mx-auto">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {stats.map((stat, index) => (
-            <motion.div
+            <div
               key={index}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.2 }}
-              className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-3xl p-8 hover:border-cyan-400/40 transition duration-300 shadow-2xl"
+              className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 backdrop-blur-xl"
             >
-              <h3 className="text-gray-400 text-lg mb-4">
-                {stat.title}
-              </h3>
+              <p className="text-gray-400 text-sm mb-3">{stat.title}</p>
 
-              <div className="text-5xl font-bold text-cyan-400">
+              <div className="text-3xl font-bold text-white">
                 <CountUp
                   end={stat.value}
-                  duration={3}
+                  duration={2.5}
                   decimals={stat.value % 1 !== 0 ? 2 : 0}
                 />
-                {stat.suffix}
-              </div>
-            </motion.div>
-          ))}
 
+                <span className="text-cyan-400">{stat.suffix}</span>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
-
     </section>
   );
 }
