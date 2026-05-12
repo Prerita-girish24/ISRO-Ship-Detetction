@@ -49,18 +49,44 @@ async def detect(file: UploadFile = File(...)):
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
-    # Convert image to RGB
+    # Convert image
     image = Image.open(file_path).convert("RGB")
     image_array = np.array(image)
 
     # Run YOLO detection
-    results = model(image_array)
+    results = model.predict(
+    source=image_array,
+    conf=0.10,
+    imgsz=640
+)
+
+    result = results[0]
 
     # Save result image
     result_path = f"{UPLOAD_FOLDER}/result_{file.filename}"
 
-    results[0].save(filename=result_path)
+    result.save(filename=result_path)
+
+    # Extract detections
+    detections = []
+
+    if result.boxes is not None:
+
+        for box in result.boxes:
+
+            confidence = float(box.conf[0])
+
+            class_id = int(box.cls[0])
+
+            class_name = model.names[class_id]
+
+            detections.append({
+                "class": class_name,
+                "confidence": round(confidence * 100, 2)
+            })
 
     return {
-        "result_image": f"/uploads/result_{file.filename}"
+        "result_image": f"/uploads/result_{file.filename}",
+        "total_detections": len(detections),
+        "detections": detections
     }

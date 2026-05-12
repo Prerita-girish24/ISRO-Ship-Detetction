@@ -1,31 +1,38 @@
 "use client";
 
 import { useState } from "react";
-import { Upload, Loader2 } from "lucide-react";
+import { Upload, Loader2, CheckCircle2 } from "lucide-react";
+
 import Image from "next/image";
 
 export default function DetectionsPage() {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [resultImage, setResultImage] = useState<string | null>(null);
+
   const [loading, setLoading] = useState(false);
 
+  // Handle Image Selection
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
 
     if (file) {
       setSelectedImage(file);
+
       setPreview(URL.createObjectURL(file));
+
       setResultImage(null);
     }
   };
 
+  // Upload Image
   const handleUpload = async () => {
     if (!selectedImage) return;
 
     setLoading(true);
 
     const formData = new FormData();
+
     formData.append("file", selectedImage);
 
     try {
@@ -36,7 +43,10 @@ export default function DetectionsPage() {
 
       const data = await response.json();
 
-      setResultImage(data.result_image);
+      // Set Result Image
+      setResultImage(`http://127.0.0.1:8000${data.result_image}`);
+
+      // Set Detection Data
     } catch (error) {
       console.error("Upload failed:", error);
     }
@@ -45,30 +55,29 @@ export default function DetectionsPage() {
   };
 
   return (
-    <div className="p-6 space-y-8">
+    <div className="min-h-screen bg-[#020617] text-white p-6 md:p-10">
       {/* Header */}
-      <div>
-        <h1 className="text-4xl font-bold text-white">
-          Vessel Detection Intelligence
+      <div className="mb-12">
+        <h1 className="text-5xl font-bold tracking-tight">
+          HarborIQ Maritime Surveillance
         </h1>
 
-        <p className="text-gray-400 mt-3 text-lg">
-          Upload satellite or maritime imagery for AI-powered vessel detection
-          using HarborIQ intelligence.
+        <p className="text-gray-400 text-lg mt-4 max-w-3xl leading-relaxed">
+          AI-powered maritime intelligence platform for vessel detection using
+          YOLO-based satellite image analysis.
         </p>
       </div>
 
       {/* Upload Section */}
-      <div className="border border-gray-800 rounded-3xl p-8 bg-[#050816]">
-        <div className="max-w-2xl mx-auto">
-          <label className="flex flex-col items-center justify-center border-2 border-dashed border-blue-900 rounded-2xl p-10 cursor-pointer hover:border-blue-500 transition-all duration-300">
-            <Upload className="w-12 h-12 mb-4 text-blue-400" />
+      <div className="bg-[#050816] border border-gray-800 rounded-3xl p-8 shadow-2xl">
+        <div className="max-w-3xl mx-auto">
+          {/* Upload Box */}
+          <label className="border-2 border-dashed border-blue-900 hover:border-blue-500 transition-all duration-300 rounded-3xl p-12 flex flex-col items-center justify-center cursor-pointer">
+            <Upload className="w-14 h-14 text-blue-400 mb-5" />
 
-            <span className="text-2xl font-semibold text-white">
-              Click to Upload Image
-            </span>
+            <h2 className="text-3xl font-semibold">Upload Maritime Image</h2>
 
-            <span className="text-gray-500 mt-2">PNG, JPG, JPEG</span>
+            <p className="text-gray-500 mt-3">PNG, JPG, JPEG supported</p>
 
             <input
               type="file"
@@ -78,20 +87,24 @@ export default function DetectionsPage() {
             />
           </label>
 
-          {selectedImage && (
-            <div className="mt-6 flex justify-center">
+          {/* Detect Button */}
+          {preview && (
+            <div className="flex justify-center mt-8">
               <button
                 onClick={handleUpload}
                 disabled={loading}
-                className="bg-blue-600 hover:bg-blue-700 transition-all duration-300 px-8 py-4 rounded-2xl flex items-center gap-3 text-lg font-medium text-white"
+                className="bg-blue-600 hover:bg-blue-700 transition-all duration-300 px-10 py-5 rounded-2xl text-lg font-semibold flex items-center gap-3 shadow-lg"
               >
                 {loading ? (
                   <>
                     <Loader2 className="animate-spin w-5 h-5" />
-                    Detecting...
+                    Detecting Vessels...
                   </>
                 ) : (
-                  "Run Vessel Detection"
+                  <>
+                    <CheckCircle2 className="w-5 h-5" />
+                    Run Vessel Detection
+                  </>
                 )}
               </button>
             </div>
@@ -100,44 +113,45 @@ export default function DetectionsPage() {
       </div>
 
       {/* Results */}
-      {preview && resultImage && (
-        <div className="border border-gray-800 rounded-3xl p-6 bg-[#050816]">
-          <h2 className="text-3xl font-bold mb-8 text-white">
-            Detection Results
-          </h2>
+      {resultImage && (
+        <div className="mt-12">
+          {/* Image Results */}
+          <div className="bg-[#050816] border border-gray-800 rounded-3xl p-8">
+            <h2 className="text-4xl font-bold mb-10">Detection Results</h2>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Original Image */}
-            <div>
-              <h3 className="text-xl font-semibold mb-4 text-blue-400">
-                Original Image
-              </h3>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+              {/* Original */}
+              <div>
+                <h3 className="text-2xl font-semibold text-blue-400 mb-5">
+                  Original Image
+                </h3>
 
-              <div className="relative w-full h-[500px] rounded-2xl overflow-hidden border border-gray-800">
-                <Image
-                  src={preview}
-                  alt="Original"
-                  fill
-                  className="object-cover"
-                  unoptimized
-                />
+                <div className="relative w-full h-[500px] rounded-3xl overflow-hidden border border-gray-800">
+                  <Image
+                    src={preview!}
+                    alt="Original"
+                    fill
+                    className="object-cover"
+                    unoptimized
+                  />
+                </div>
               </div>
-            </div>
 
-            {/* Detection Result */}
-            <div>
-              <h3 className="text-xl font-semibold mb-4 text-green-400">
-                Detection Result
-              </h3>
+              {/* Detection */}
+              <div>
+                <h3 className="text-2xl font-semibold text-green-400 mb-5">
+                  AI Detection Output
+                </h3>
 
-              <div className="relative w-full h-[500px] rounded-2xl overflow-hidden border border-gray-800">
-                <Image
-                  src={`http://127.0.0.1:8000${resultImage}`}
-                  alt="Detection Result"
-                  fill
-                  className="object-cover"
-                  unoptimized
-                />
+                <div className="relative w-full h-[500px] rounded-3xl overflow-hidden border border-gray-800">
+                  <Image
+                    src={resultImage}
+                    alt="Detection Result"
+                    fill
+                    className="object-cover"
+                    unoptimized
+                  />
+                </div>
               </div>
             </div>
           </div>
