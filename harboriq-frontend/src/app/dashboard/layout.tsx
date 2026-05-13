@@ -12,7 +12,7 @@ import ProtectedRoute from "@/components/auth/ProtectedRoute";
 
 import AIAssistant from "@/components/assistant/AIAssistant";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function DashboardLayout({
   children,
@@ -24,6 +24,57 @@ export default function DashboardLayout({
   const pathname = usePathname();
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  const [profile, setProfile] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    role: "",
+    organization: "",
+    country: "",
+  });
+
+  useEffect(() => {
+    const loadProfile = () => {
+      const savedProfile = localStorage.getItem("harboriq-profile");
+
+      if (savedProfile) {
+        const parsedProfile = JSON.parse(savedProfile);
+
+        requestAnimationFrame(() => {
+          setProfile(parsedProfile);
+        });
+      }
+    };
+
+    loadProfile();
+  }, []);
+
+  const saveProfile = async () => {
+    try {
+      const response = await fetch("http://127.0.0.1:8000/profile", {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify(profile),
+      });
+
+      const data = await response.json();
+
+      console.log(data);
+
+      localStorage.setItem("harboriq-profile", JSON.stringify(profile));
+
+      setProfileOpen(false);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -176,16 +227,47 @@ export default function DashboardLayout({
             </div>
 
             {/* Profile */}
-            <div className="flex items-center gap-4">
-              <div className="hidden md:block text-right">
-                <p className="text-sm font-medium">HarborIQ User</p>
+            <div className="relative">
+              <button
+                onClick={() => setProfileOpen(!profileOpen)}
+                className="flex items-center gap-4 hover:bg-white/5 px-4 py-2 rounded-2xl transition"
+              >
+                <div className="hidden md:block text-right">
+                  <p className="text-sm font-medium">
+                    {profile.firstName || "HarborIQ User"}
+                  </p>
 
-                <p className="text-xs text-gray-500">Research Analyst</p>
-              </div>
+                  <p className="text-xs text-gray-500">
+                    {profile.role || "Research Analyst"}
+                  </p>
+                </div>
 
-              <div className="w-11 h-11 rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 flex items-center justify-center text-black font-bold shadow-lg shadow-cyan-500/20">
-                P
-              </div>
+                <div className="w-11 h-11 rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 flex items-center justify-center text-black font-bold shadow-lg shadow-cyan-500/20">
+                  {(profile.firstName?.[0] || "H").toUpperCase()}
+                </div>
+              </button>
+
+              {/* Dropdown */}
+              {profileOpen && (
+                <div className="absolute right-0 top-16 w-56 rounded-2xl border border-white/10 bg-[#07111f] p-3 shadow-2xl z-50">
+                  <button
+                    onClick={() => {
+                      setProfileOpen(false);
+                      router.push("/dashboard/profile");
+                    }}
+                    className="w-full text-left px-4 py-3 rounded-xl hover:bg-white/5 transition"
+                  >
+                    My Profile
+                  </button>
+
+                  <button
+                    onClick={handleLogout}
+                    className="w-full text-left px-4 py-3 rounded-xl hover:bg-red-500/10 text-red-400 transition"
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
             </div>
           </header>
 

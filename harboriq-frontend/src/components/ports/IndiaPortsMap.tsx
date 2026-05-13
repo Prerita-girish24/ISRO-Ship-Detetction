@@ -46,8 +46,10 @@ export default function IndiaPortsMap() {
       </button>
 
       <MapContainer
-        center={[20.5937, 78.9629]}
+        center={[22.5937, 78.9629]}
         zoom={5}
+        minZoom={3}
+        maxZoom={12}
         scrollWheelZoom={true}
         className="h-full w-full"
         style={{
@@ -56,8 +58,8 @@ export default function IndiaPortsMap() {
       >
         {/* Stable English Map */}
         <TileLayer
-          attribution="&copy; OpenStreetMap contributors"
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution="&copy; OpenStreetMap contributors & CARTO"
+          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
         />
 
         {/* Port Markers */}
