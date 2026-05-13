@@ -12,6 +12,8 @@ import ProtectedRoute from "@/components/auth/ProtectedRoute";
 
 import AIAssistant from "@/components/assistant/AIAssistant";
 
+import { useState } from "react";
+
 export default function DashboardLayout({
   children,
 }: {
@@ -20,6 +22,8 @@ export default function DashboardLayout({
   const router = useRouter();
 
   const pathname = usePathname();
+
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   const handleLogout = async () => {
     try {
@@ -34,7 +38,7 @@ export default function DashboardLayout({
   };
 
   const navItemClass = (active: boolean) =>
-    `flex items-center gap-3 px-4 py-3 rounded-2xl border transition
+    `w-full flex items-center gap-3 px-4 py-3 rounded-2xl border transition
     ${
       active
         ? "bg-white/10 border-white/10 text-white"
@@ -43,53 +47,101 @@ export default function DashboardLayout({
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-black text-white flex">
+      <div className="min-h-screen bg-black text-white flex overflow-hidden">
         {/* Sidebar */}
-        <aside className="w-72 border-r border-white/10 bg-[#050816] p-6 flex flex-col justify-between">
+        <aside
+          className={`
+            fixed top-0 left-0 z-[999]
+            h-screen
+            bg-[#050816]
+            border-r border-white/10
+            transition-all duration-300
+            flex flex-col justify-between
+
+            ${sidebarOpen ? "w-72 p-6" : "w-24 p-4"}
+          `}
+        >
           <div>
             {/* Logo */}
             <Link href="/">
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent cursor-pointer hover:opacity-90 transition">
+              <h1
+                className={`
+                  font-bold
+                  bg-gradient-to-r
+                  from-cyan-400
+                  to-purple-500
+                  bg-clip-text
+                  text-transparent
+                  cursor-pointer
+                  hover:opacity-90
+                  transition
+                  ${sidebarOpen ? "text-4xl" : "text-2xl"}
+                `}
+              >
                 HarborIQ
               </h1>
             </Link>
 
-            <p className="text-gray-500 text-sm mt-3 leading-relaxed">
-              AI-Powered Maritime Intelligence Platform
-            </p>
+            {/* Description */}
+            {sidebarOpen && (
+              <p className="text-gray-500 text-sm mt-3 leading-relaxed">
+                AI-Powered Maritime Intelligence Platform
+              </p>
+            )}
 
             {/* Navigation */}
             <nav className="mt-12 space-y-3">
               {/* Dashboard */}
-              <Link
-                href="/dashboard"
+              <button
+                onClick={() => {
+                  if (pathname === "/dashboard") {
+                    setSidebarOpen(!sidebarOpen);
+                  } else {
+                    router.push("/dashboard");
+                  }
+                }}
                 className={navItemClass(pathname === "/dashboard")}
               >
                 <LayoutDashboard size={20} />
-                Dashboard
-              </Link>
+
+                {sidebarOpen && <span>Dashboard</span>}
+              </button>
 
               {/* Explore Ports */}
-              <Link
-                href="/dashboard/ports"
+              <button
+                onClick={() => {
+                  if (pathname.startsWith("/dashboard/ports")) {
+                    setSidebarOpen(!sidebarOpen);
+                  } else {
+                    router.push("/dashboard/ports");
+                  }
+                }}
                 className={navItemClass(
                   pathname.startsWith("/dashboard/ports"),
                 )}
               >
                 <Map size={20} />
-                Explore Ports
-              </Link>
+
+                {sidebarOpen && <span>Explore Ports</span>}
+              </button>
 
               {/* Detections */}
-              <Link
-                href="/dashboard/detections"
+              <button
+                onClick={() => {
+                  if (pathname.startsWith("/dashboard/detections")) {
+                    setSidebarOpen(!sidebarOpen);
+                  } else {
+                    router.push("/dashboard/detections");
+                  }
+                }}
                 className={navItemClass(
                   pathname.startsWith("/dashboard/detections"),
                 )}
               >
                 <Ship size={20} />
-                Detections
-              </Link>
+
+                {sidebarOpen && <span>Detections</span>}
+              </button>
             </nav>
           </div>
 
@@ -99,12 +151,18 @@ export default function DashboardLayout({
             className="flex items-center gap-3 px-4 py-3 rounded-2xl border border-white/10 hover:bg-white/10 transition text-gray-400 hover:text-white"
           >
             <LogOut size={20} />
-            Logout
+
+            {sidebarOpen && <span>Logout</span>}
           </button>
         </aside>
 
         {/* Main */}
-        <main className="flex-1 flex flex-col">
+        <main
+          className={`
+            flex-1 flex flex-col transition-all duration-300
+            ${sidebarOpen ? "ml-72" : "ml-24"}
+          `}
+        >
           {/* Topbar */}
           <header className="h-20 border-b border-white/10 flex items-center justify-between px-8 bg-black/40 backdrop-blur-xl">
             <div>
@@ -132,7 +190,7 @@ export default function DashboardLayout({
           </header>
 
           {/* Content */}
-          <div className="flex-1 p-8 overflow-y-auto">{children}</div>
+          <div className="flex-1 p-4 md:p-8 overflow-y-auto">{children}</div>
         </main>
       </div>
 

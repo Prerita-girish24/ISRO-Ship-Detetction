@@ -1,145 +1,152 @@
 export const ports = [
   {
-    id: "deendayal-port",
-    name: "Deendayal Port",
-    state: "Gujarat",
-    coast: "West Coast",
-    cargo: "Petroleum, General Cargo",
-    description:
-      "India's largest port by cargo volume and a major petroleum handling hub.",
-    lat: 23.0333,
-    lng: 70.2167,
-  },
-  {
-    id: "mumbai-port-trust",
-    name: "Mumbai Port Trust",
+    id: "mumbai",
+    name: "Mumbai Port",
     state: "Maharashtra",
-    coast: "West Coast",
-    cargo: "General Cargo, Containers",
-    description:
-      "One of India's oldest ports handling diversified maritime trade.",
-    lat: 18.9497,
-    lng: 72.8355,
-  },
-  {
-    id: "jnpt",
-    name: "Jawaharlal Nehru Port Trust (JNPT)",
-    state: "Maharashtra",
-    coast: "West Coast",
-    cargo: "Containers",
-    description:
-      "India's largest container port and a major logistics gateway.",
+    coast: "Western Coast of India",
     lat: 18.95,
-    lng: 72.95,
-  },
-  {
-    id: "mormugao-port",
-    name: "Mormugao Port",
-    state: "Goa",
-    coast: "West Coast",
-    cargo: "Iron Ore, Coal",
+    lng: 72.84,
+    cargo:
+      "Petroleum products, chemicals, containers, textiles, automobiles",
     description:
-      "Strategically important for iron ore exports and bulk cargo movement.",
-    lat: 15.4167,
-    lng: 73.8,
+      "Mumbai Port is one of India's oldest and most strategically significant natural ports located on the Arabian Sea.",
+    history:
+      "Established during British colonial rule, Mumbai Port became a major center for international trade and naval logistics.",
+    strategicImportance:
+      "The port supports India's western maritime trade routes and naval monitoring systems.",
+    economy:
+      "Mumbai Port contributes heavily to Maharashtra's economy through shipping and exports.",
+    shipTraffic: "Very High",
+    securityStatus: "High Surveillance",
+    riskLevel: "Medium",
+    nearbyIndustries: [
+      "Oil Refineries",
+      "Shipping Logistics",
+      "Chemical Industries",
+      "Export Warehouses",
+    ],
+    futureProjects:
+      "AI-based monitoring systems and smart cargo automation.",
+    image: "/ports/mumbai.jpg",
   },
+
   {
-    id: "new-mangalore-port",
-    name: "New Mangalore Port",
-    state: "Karnataka",
-    coast: "West Coast",
-    cargo: "Petroleum, Fertilizers",
-    description:
-      "A major port supporting Karnataka's industrial and petroleum trade.",
-    lat: 12.9141,
-    lng: 74.856,
-  },
-  {
-    id: "cochin-port",
-    name: "Cochin Port",
-    state: "Kerala",
-    coast: "West Coast",
-    cargo: "Spices, Petroleum",
-    description:
-      "An important maritime gateway for southern India and international shipping.",
-    lat: 9.9667,
-    lng: 76.2667,
-  },
-  {
-    id: "chennai-port",
+    id: "chennai",
     name: "Chennai Port",
     state: "Tamil Nadu",
-    coast: "East Coast",
-    cargo: "Containers, Automobiles",
-    description:
-      "One of India's busiest ports handling containers and automobile exports.",
+    coast: "Eastern Coast of India",
     lat: 13.0827,
     lng: 80.2707,
-  },
-  {
-    id: "kamarajar-port",
-    name: "Kamarajar Port",
-    state: "Tamil Nadu",
-    coast: "East Coast",
-    cargo: "Coal, Automobiles",
+    cargo:
+      "Automobiles, coal, containers, petroleum products",
     description:
-      "India's first corporatized major port focused on bulk cargo.",
-    lat: 13.25,
-    lng: 80.35,
+      "Chennai Port is one of India's oldest artificial ports and a major automobile export hub.",
+    history:
+      "Established in 1881, Chennai Port played a major role in colonial maritime trade.",
+    strategicImportance:
+      "The port is critical for automobile exports and eastern maritime trade.",
+    economy:
+      "Chennai Port significantly contributes to Tamil Nadu's industrial economy.",
+    shipTraffic: "High",
+    securityStatus: "Operational Surveillance",
+    riskLevel: "Low",
+    nearbyIndustries: [
+      "Automobile Manufacturing",
+      "Petroleum Refineries",
+      "Container Logistics",
+    ],
+    futureProjects:
+      "Port modernization and smart logistics infrastructure.",
+    image: "/ports/chennai.jpg",
   },
+
   {
-    id: "voc-port",
-    name: "V. O. Chidambaranar Port",
-    state: "Tamil Nadu",
-    coast: "East Coast",
-    cargo: "Fertilizers, Petrochemicals",
-    description:
-      "A rapidly growing southern port supporting industrial cargo operations.",
-    lat: 8.7642,
-    lng: 78.1348,
-  },
-  {
-    id: "visakhapatnam-port",
+    id: "visakhapatnam",
     name: "Visakhapatnam Port",
     state: "Andhra Pradesh",
-    coast: "East Coast",
-    cargo: "Iron Ore, Coal",
-    description:
-      "India's deepest major port with strong export and industrial significance.",
+    coast: "Eastern Coast of India",
     lat: 17.6868,
     lng: 83.2185,
-  },
-  {
-    id: "paradip-port",
-    name: "Paradip Port",
-    state: "Odisha",
-    coast: "East Coast",
-    cargo: "Coal, Crude Oil",
+    cargo:
+      "Iron ore, coal, petroleum, fertilizers, containers",
     description:
-      "A critical bulk cargo and energy trade port on India's eastern coast.",
-    lat: 20.3167,
-    lng: 86.6167,
+      "Visakhapatnam Port is one of India's deepest and largest ports.",
+    history:
+      "The port developed rapidly during the 20th century and became a major maritime gateway.",
+    strategicImportance:
+      "The port supports naval logistics and eastern maritime security.",
+    economy:
+      "Visakhapatnam Port drives mineral exports and industrial growth.",
+    shipTraffic: "High",
+    securityStatus: "Naval Surveillance Active",
+    riskLevel: "Low",
+    nearbyIndustries: [
+      "Steel Plants",
+      "Petroleum Refineries",
+      "Shipping Logistics",
+    ],
+    futureProjects:
+      "Expansion of smart surveillance and AI-powered cargo tracking.",
+    image: "/ports/visakhapatnam.jpg",
   },
+
   {
-    id: "kolkata-port",
-    name: "Syama Prasad Mookerjee Port",
-    state: "West Bengal",
-    coast: "Riverine Port",
-    cargo: "Containers, Jute",
+    id: "cochin",
+    name: "Cochin Port",
+    state: "Kerala",
+    coast: "South-Western Coast of India",
+    lat: 9.9312,
+    lng: 76.2673,
+    cargo:
+      "Spices, petroleum products, fertilizers, containers",
     description:
-      "India's oldest operational riverine port serving eastern trade routes.",
-    lat: 22.5411,
-    lng: 88.3069,
+      "Cochin Port is a major natural harbor located along the Arabian Sea.",
+    history:
+      "Cochin historically served as an important spice trade center.",
+    strategicImportance:
+      "The port supports southern naval operations and international shipping.",
+    economy:
+      "Cochin Port contributes to Kerala's shipping and tourism industries.",
+    shipTraffic: "Moderate",
+    securityStatus: "Coastal Surveillance Active",
+    riskLevel: "Low",
+    nearbyIndustries: [
+      "Spice Exports",
+      "Shipbuilding",
+      "Petrochemicals",
+    ],
+    futureProjects:
+      "Cruise terminal development and smart port upgrades.",
+    image: "/ports/cochin.jpg",
   },
+
   {
-    id: "port-blair-port",
-    name: "Port Blair Port",
-    state: "Andaman & Nicobar Islands",
-    coast: "Bay of Bengal",
-    cargo: "General Cargo",
+    id: "kandla",
+    name: "Deendayal Port (Kandla)",
+    state: "Gujarat",
+    coast: "Western Coast of India",
+    lat: 23.0333,
+    lng: 70.2167,
+    cargo:
+      "Crude oil, fertilizers, grains, salt, chemicals",
     description:
-      "A strategic maritime hub connecting island territories with mainland India.",
-    lat: 11.6234,
-    lng: 92.7265,
+      "Deendayal Port is one of India's largest cargo handling ports.",
+    history:
+      "Kandla Port became a critical maritime trade center after India's partition.",
+    strategicImportance:
+      "The port is strategically important for oil imports and trade.",
+    economy:
+      "It supports Gujarat's industrial economy and export operations.",
+    shipTraffic: "Very High",
+    securityStatus: "High Security Operations",
+    riskLevel: "Medium",
+    nearbyIndustries: [
+      "Oil Refineries",
+      "Salt Industries",
+      "Chemical Industries",
+    ],
+    futureProjects:
+      "Expansion of automated cargo terminals.",
+    image: "/ports/kandla.jpg",
   },
 ];
