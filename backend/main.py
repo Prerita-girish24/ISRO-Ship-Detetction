@@ -7,12 +7,24 @@ from ultralytics import YOLO
 from PIL import Image
 import numpy as np
 
+from pydantic import BaseModel
+
 import shutil
 import os
+import json
+
+
+# =========================
+# FASTAPI APP
+# =========================
 
 app = FastAPI()
 
+
+# =========================
 # CORS
+# =========================
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -21,17 +33,52 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Uploads folder
+
+# =========================
+# FOLDERS
+# =========================
+
 UPLOAD_FOLDER = "uploads"
+PROFILE_DB = "profiles.json"
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-# Serve uploads folder
+# Create profile database file if not exists
+if not os.path.exists(PROFILE_DB):
+    with open(PROFILE_DB, "w") as file:
+        json.dump([], file)
+
+
+# =========================
+# STATIC FILES
+# =========================
+
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
-# Load YOLO model
+
+# =========================
+# LOAD YOLO MODEL
+# =========================
+
 model = YOLO("../model/model.pt")
 
+
+# =========================
+# USER PROFILE MODEL
+# =========================
+
+class UserProfile(BaseModel):
+    firstName: str
+    lastName: str
+    email: str
+    role: str
+    organization: str
+    country: str
+
+
+# =========================
+# HOME ROUTE
+# =========================
 
 @app.get("/")
 def home():
@@ -39,6 +86,35 @@ def home():
         "message": "HarborIQ YOLO Backend Running"
     }
 
+
+# =========================
+# SAVE USER PROFILE
+# =========================
+
+@app.post("/profile")
+async def save_profile(profile: UserProfile):
+
+    try:
+        with open(PROFILE_DB, "r") as file:
+            profiles = json.load(file)
+
+    except:
+        profiles = []
+
+    profiles.append(profile.dict())
+
+    with open(PROFILE_DB, "w") as file:
+        json.dump(profiles, file, indent=2)
+
+    return {
+        "message": "Profile saved successfully",
+        "profile": profile
+    }
+
+
+# =========================
+# YOLO SHIP DETECTION
+# =========================
 
 @app.post("/detect")
 async def detect(file: UploadFile = File(...)):
@@ -55,10 +131,10 @@ async def detect(file: UploadFile = File(...)):
 
     # Run YOLO detection
     results = model.predict(
-    source=image_array,
-    conf=0.10,
-    imgsz=640
-)
+        source=image_array,
+        conf=0.10,
+        imgsz=640
+    )
 
     result = results[0]
 
