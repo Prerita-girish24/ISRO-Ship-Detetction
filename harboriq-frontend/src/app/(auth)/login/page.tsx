@@ -6,11 +6,9 @@ import Link from "next/link";
 
 import { useRouter } from "next/navigation";
 
-import { FcGoogle } from "react-icons/fc";
-
 import AuthLayout from "../../../components/auth/AuthLayout";
 
-import { login, loginWithGoogle } from "@/lib/auth";
+import { login } from "@/lib/auth";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -30,26 +28,14 @@ export default function LoginPage() {
       await login(email, password);
 
       router.push("/dashboard");
-    } catch (error) {
+    } catch (error: unknown) {
       console.error(error);
 
-      alert("Invalid email or password");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleLogin = async () => {
-    try {
-      setLoading(true);
-
-      await loginWithGoogle();
-
-      router.push("/dashboard");
-    } catch (error) {
-      console.error(error);
-
-      alert("Google login failed");
+      if (error instanceof Error) {
+        alert(error.message);
+      } else {
+        alert("Something went wrong");
+      }
     } finally {
       setLoading(false);
     }
@@ -61,6 +47,7 @@ export default function LoginPage() {
       subtitle="Access your maritime intelligence dashboard."
     >
       <form onSubmit={handleLogin} className="space-y-5">
+        {/* Email */}
         <div>
           <label className="block mb-2 text-sm text-gray-300">Email</label>
 
@@ -73,6 +60,7 @@ export default function LoginPage() {
           />
         </div>
 
+        {/* Password */}
         <div>
           <label className="block mb-2 text-sm text-gray-300">Password</label>
 
@@ -85,6 +73,7 @@ export default function LoginPage() {
           />
         </div>
 
+        {/* Submit */}
         <button
           type="submit"
           disabled={loading}
@@ -93,23 +82,6 @@ export default function LoginPage() {
           {loading ? "Signing In..." : "Sign In"}
         </button>
       </form>
-
-      <div className="my-6 flex items-center gap-3">
-        <div className="h-px bg-white/10 flex-1" />
-
-        <span className="text-sm text-gray-500">OR</span>
-
-        <div className="h-px bg-white/10 flex-1" />
-      </div>
-
-      <button
-        onClick={handleGoogleLogin}
-        disabled={loading}
-        className="w-full border border-white/10 bg-white/5 hover:bg-white/10 py-3 rounded-xl transition flex items-center justify-center gap-3 disabled:opacity-50"
-      >
-        <FcGoogle size={24} />
-        Continue with Google
-      </button>
 
       <p className="text-gray-400 text-sm mt-6 text-center">
         Don&apos;t have an account?{" "}

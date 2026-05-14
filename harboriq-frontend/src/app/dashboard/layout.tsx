@@ -34,6 +34,7 @@ export default function DashboardLayout({
     role: "",
     organization: "",
     country: "",
+    username: "",
   });
 
   useEffect(() => {
@@ -44,37 +45,17 @@ export default function DashboardLayout({
         const parsedProfile = JSON.parse(savedProfile);
 
         requestAnimationFrame(() => {
-          setProfile(parsedProfile);
+          setProfile({
+            favoritePorts: [],
+            avatar: "cyan",
+            ...parsedProfile,
+          });
         });
       }
     };
 
     loadProfile();
   }, []);
-
-  const saveProfile = async () => {
-    try {
-      const response = await fetch("http://127.0.0.1:8000/profile", {
-        method: "POST",
-
-        headers: {
-          "Content-Type": "application/json",
-        },
-
-        body: JSON.stringify(profile),
-      });
-
-      const data = await response.json();
-
-      console.log(data);
-
-      localStorage.setItem("harboriq-profile", JSON.stringify(profile));
-
-      setProfileOpen(false);
-    } catch (error) {
-      console.error(error);
-    }
-  };
 
   const handleLogout = async () => {
     try {
@@ -234,7 +215,7 @@ export default function DashboardLayout({
               >
                 <div className="hidden md:block text-right">
                   <p className="text-sm font-medium">
-                    {profile.firstName || "HarborIQ User"}
+                    {profile.username || profile.firstName || "HarborIQ User"}
                   </p>
 
                   <p className="text-xs text-gray-500">
@@ -243,7 +224,11 @@ export default function DashboardLayout({
                 </div>
 
                 <div className="w-11 h-11 rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 flex items-center justify-center text-black font-bold shadow-lg shadow-cyan-500/20">
-                  {(profile.firstName?.[0] || "H").toUpperCase()}
+                  {(
+                    profile.username?.[0] ||
+                    profile.firstName?.[0] ||
+                    "H"
+                  ).toUpperCase()}
                 </div>
               </button>
 

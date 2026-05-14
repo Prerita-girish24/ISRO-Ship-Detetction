@@ -13,13 +13,13 @@ export default function ProtectedRoute({
 }) {
   const router = useRouter();
 
-  const { user, loading } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!loading && !isAuthenticated) {
       router.push("/login");
     }
-  }, [user, loading, router]);
+  }, [isAuthenticated, loading, router]);
 
   if (loading) {
     return (
@@ -29,7 +29,7 @@ export default function ProtectedRoute({
     );
   }
 
-  if (!user) {
+  if (!isAuthenticated) {
     return null;
   }
 

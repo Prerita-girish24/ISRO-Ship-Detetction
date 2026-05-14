@@ -265,7 +265,7 @@ export default function DashboardPage() {
               </p>
             </div>
           ) : (
-            activities.map((activity, index) => (
+            activities.slice(0, 1).map((activity, index) => (
               <div
                 key={index}
                 className="border border-white/10 rounded-2xl p-5 bg-white/[0.02]"
@@ -280,6 +280,12 @@ export default function DashboardPage() {
               </div>
             ))
           )}
+        </div>
+        <div className="mt-6 flex justify-end"></div>
+        <div className="mt-6 flex justify-end">
+          <button className="px-5 py-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 hover:bg-cyan-500/20 transition">
+            View Full History
+          </button>
         </div>
       </div>
     </div>

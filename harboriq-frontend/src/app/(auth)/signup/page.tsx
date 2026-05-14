@@ -6,13 +6,9 @@ import Link from "next/link";
 
 import { useRouter } from "next/navigation";
 
-import { FirebaseError } from "firebase/app";
-
-import { FcGoogle } from "react-icons/fc";
-
 import AuthLayout from "../../../components/auth/AuthLayout";
 
-import { signup, loginWithGoogle } from "@/lib/auth";
+import { signup } from "@/lib/auth";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -25,22 +21,42 @@ export default function SignupPage() {
 
   const [loading, setLoading] = useState(false);
 
+  const [passwordStrength, setPasswordStrength] = useState("");
+
+  const checkPasswordStrength = (password: string) => {
+    let strength = 0;
+
+    if (password.length >= 8) strength++;
+
+    if (/[A-Z]/.test(password)) strength++;
+
+    if (/[a-z]/.test(password)) strength++;
+
+    if (/[0-9]/.test(password)) strength++;
+
+    if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+    if (strength <= 2) {
+      setPasswordStrength("Weak");
+    } else if (strength <= 4) {
+      setPasswordStrength("Medium");
+    } else {
+      setPasswordStrength("Strong");
+    }
+  };
+
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!email || !password) {
       alert("Please fill all fields");
-      return;
-    }
-
-    if (password.length < 6) {
-      alert("Password must be at least 6 characters");
 
       return;
     }
 
     if (password !== confirmPassword) {
       alert("Passwords do not match");
+
       return;
     }
 
@@ -49,46 +65,17 @@ export default function SignupPage() {
 
       await signup(email, password);
 
+      alert("Account created successfully");
+
       router.push("/dashboard");
     } catch (error: unknown) {
       console.error(error);
 
-      if (error instanceof FirebaseError) {
-        switch (error.code) {
-          case "auth/email-already-in-use":
-            alert("Account already exists");
-            break;
-
-          case "auth/invalid-email":
-            alert("Invalid email");
-            break;
-
-          case "auth/weak-password":
-            alert("Weak password");
-            break;
-
-          default:
-            alert(error.message);
-        }
+      if (error instanceof Error) {
+        alert(error.message);
       } else {
         alert("Something went wrong");
       }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleSignup = async () => {
-    try {
-      setLoading(true);
-
-      await loginWithGoogle();
-
-      router.push("/dashboard");
-    } catch (error) {
-      console.error(error);
-
-      alert("Google sign-in failed");
     } finally {
       setLoading(false);
     }
@@ -100,6 +87,7 @@ export default function SignupPage() {
       subtitle="Join the HarborIQ intelligence platform."
     >
       <form onSubmit={handleSignup} className="space-y-5">
+        {/* Email */}
         <div>
           <label className="block mb-2 text-sm text-gray-300">Email</label>
 
@@ -112,18 +100,38 @@ export default function SignupPage() {
           />
         </div>
 
+        {/* Password */}
         <div>
           <label className="block mb-2 text-sm text-gray-300">Password</label>
 
           <input
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+
+              checkPasswordStrength(e.target.value);
+            }}
             placeholder="••••••••"
             className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-cyan-400 transition"
           />
+
+          {password && (
+            <p
+              className={`mt-2 text-sm ${
+                passwordStrength === "Weak"
+                  ? "text-red-400"
+                  : passwordStrength === "Medium"
+                    ? "text-yellow-400"
+                    : "text-emerald-400"
+              }`}
+            >
+              Password Strength: {passwordStrength}
+            </p>
+          )}
         </div>
 
+        {/* Confirm Password */}
         <div>
           <label className="block mb-2 text-sm text-gray-300">
             Confirm Password
@@ -138,6 +146,22 @@ export default function SignupPage() {
           />
         </div>
 
+        {/* Password Requirements */}
+        <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 text-sm text-gray-400 space-y-1">
+          <p>Password must contain:</p>
+
+          <p>• Minimum 8 characters</p>
+
+          <p>• One uppercase letter</p>
+
+          <p>• One lowercase letter</p>
+
+          <p>• One number</p>
+
+          <p>• One special character</p>
+        </div>
+
+        {/* Submit */}
         <button
           type="submit"
           disabled={loading}
@@ -146,23 +170,6 @@ export default function SignupPage() {
           {loading ? "Creating Account..." : "Create Account"}
         </button>
       </form>
-
-      <div className="my-6 flex items-center gap-3">
-        <div className="h-px bg-white/10 flex-1" />
-
-        <span className="text-sm text-gray-500">OR</span>
-
-        <div className="h-px bg-white/10 flex-1" />
-      </div>
-
-      <button
-        onClick={handleGoogleSignup}
-        disabled={loading}
-        className="w-full border border-white/10 bg-white/5 hover:bg-white/10 py-3 rounded-xl transition flex items-center justify-center gap-3 disabled:opacity-50"
-      >
-        <FcGoogle size={24} />
-        Continue with Google
-      </button>
 
       <p className="text-gray-400 text-sm mt-6 text-center">
         Already have an account?{" "}
