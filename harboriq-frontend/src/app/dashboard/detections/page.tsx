@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Upload, Loader2, CheckCircle2 } from "lucide-react";
 
+import { authFetch } from "@/lib/auth";
+
 import Image from "next/image";
 
 export default function DetectionsPage() {
@@ -36,7 +38,7 @@ export default function DetectionsPage() {
     formData.append("file", selectedImage);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/detect", {
+      const response = await authFetch("/detect", {
         method: "POST",
         body: formData,
       });
@@ -144,13 +146,15 @@ export default function DetectionsPage() {
                 </h3>
 
                 <div className="relative w-full h-[500px] rounded-3xl overflow-hidden border border-gray-800">
-                  <Image
-                    src={resultImage}
-                    alt="Detection Result"
-                    fill
-                    className="object-cover"
-                    unoptimized
-                  />
+                  {resultImage && (
+                    <Image
+                      src={resultImage}
+                      alt="Detection Result"
+                      fill
+                      className="object-contain"
+                      unoptimized
+                    />
+                  )}
                 </div>
               </div>
             </div>

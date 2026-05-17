@@ -11,3 +11,4 @@ email-validator
 pillow
 numpy
 ultralytics
+google-generativeai

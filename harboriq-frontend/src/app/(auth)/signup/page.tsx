@@ -10,8 +10,12 @@ import AuthLayout from "../../../components/auth/AuthLayout";
 
 import { signup } from "@/lib/auth";
 
+import { useAuth } from "@/context/AuthContext";
+
 export default function SignupPage() {
   const router = useRouter();
+
+  const { refreshAuth } = useAuth();
 
   const [email, setEmail] = useState("");
 
@@ -65,9 +69,12 @@ export default function SignupPage() {
 
       await signup(email, password);
 
+      // IMPORTANT
+      refreshAuth();
+
       alert("Account created successfully");
 
-      router.push("/dashboard");
+      router.replace("/dashboard");
     } catch (error: unknown) {
       console.error(error);
 
@@ -87,7 +94,7 @@ export default function SignupPage() {
       subtitle="Join the HarborIQ intelligence platform."
     >
       <form onSubmit={handleSignup} className="space-y-5">
-        {/* Email */}
+        {/* EMAIL */}
         <div>
           <label className="block mb-2 text-sm text-gray-300">Email</label>
 
@@ -100,7 +107,7 @@ export default function SignupPage() {
           />
         </div>
 
-        {/* Password */}
+        {/* PASSWORD */}
         <div>
           <label className="block mb-2 text-sm text-gray-300">Password</label>
 
@@ -131,7 +138,7 @@ export default function SignupPage() {
           )}
         </div>
 
-        {/* Confirm Password */}
+        {/* CONFIRM PASSWORD */}
         <div>
           <label className="block mb-2 text-sm text-gray-300">
             Confirm Password
@@ -146,7 +153,7 @@ export default function SignupPage() {
           />
         </div>
 
-        {/* Password Requirements */}
+        {/* REQUIREMENTS */}
         <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 text-sm text-gray-400 space-y-1">
           <p>Password must contain:</p>
 
@@ -161,7 +168,7 @@ export default function SignupPage() {
           <p>• One special character</p>
         </div>
 
-        {/* Submit */}
+        {/* SUBMIT */}
         <button
           type="submit"
           disabled={loading}

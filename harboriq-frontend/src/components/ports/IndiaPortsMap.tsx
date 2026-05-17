@@ -12,6 +12,8 @@ import { Maximize2, Minimize2 } from "lucide-react";
 
 import { ports } from "../../data/portsData";
 
+import { authFetch } from "@/lib/auth";
+
 import "leaflet/dist/leaflet.css";
 
 const markerIcon = new L.Icon({
@@ -29,6 +31,28 @@ export default function IndiaPortsMap() {
 
   const [fullscreen, setFullscreen] = useState(false);
 
+  const openPort = async (portId: string) => {
+    try {
+      await authFetch(
+        "/activity/log",
+
+        {
+          method: "POST",
+
+          body: JSON.stringify({
+            action: "view_port",
+
+            target: portId,
+          }),
+        },
+      );
+    } catch (error) {
+      console.error(error);
+    }
+
+    router.push(`/dashboard/ports/${portId}`);
+  };
+
   return (
     <div
       className={`relative overflow-hidden border border-cyan-500/20 transition-all duration-500 mx-auto ${
@@ -37,10 +61,18 @@ export default function IndiaPortsMap() {
           : "h-[85vh] w-full rounded-3xl"
       }`}
     >
-      {/* Fullscreen Toggle */}
       <button
         onClick={() => setFullscreen(!fullscreen)}
-        className="absolute top-4 right-4 z-[1000] bg-black/80 hover:bg-black text-white p-3 rounded-xl border border-white/10 transition"
+        className="
+absolute
+top-4
+right-4
+z-[1000]
+bg-black/80
+text-white
+p-3
+rounded-xl
+"
       >
         {fullscreen ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
       </button>
@@ -50,19 +82,13 @@ export default function IndiaPortsMap() {
         zoom={5}
         minZoom={3}
         maxZoom={12}
-        scrollWheelZoom={true}
-        className="h-full w-full"
-        style={{
-          background: "#0b1220",
-        }}
+        scrollWheelZoom
+        className="
+h-full
+w-full"
       >
-        {/* Stable English Map */}
-        <TileLayer
-          attribution="&copy; OpenStreetMap contributors & CARTO"
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-        />
+        <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" />
 
-        {/* Port Markers */}
         {ports.map((port) => (
           <Marker
             key={port.id}
@@ -70,19 +96,18 @@ export default function IndiaPortsMap() {
             icon={markerIcon}
             eventHandlers={{
               click: () => {
-                router.push(`/dashboard/ports/${port.id}`);
+                openPort(port.id);
               },
             }}
           >
-            {/* Hover Name */}
-            <Tooltip direction="top" offset={[0, -20]} opacity={1}>
-              <span className="font-medium">{port.name}</span>
-            </Tooltip>
+            <Tooltip>{port.name}</Tooltip>
 
-            {/* Popup */}
             <Popup>
-              <div className="text-black">
-                <h2 className="font-semibold">{port.name}</h2>
+              <div
+                className="
+text-black"
+              >
+                <h2>{port.name}</h2>
               </div>
             </Popup>
           </Marker>

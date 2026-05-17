@@ -10,3 +10,9 @@ DATABASE_NAME = os.getenv("DATABASE_NAME")
 client = AsyncIOMotorClient(MONGO_URI)
 
 database = client[DATABASE_NAME]
+
+conversations_collection = database["conversations"]
+
+messages_collection = database["messages"]
+
+detections_collection = database["detections"]

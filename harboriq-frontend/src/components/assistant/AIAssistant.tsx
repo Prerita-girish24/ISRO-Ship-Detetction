@@ -2,129 +2,165 @@
 
 import { useState } from "react";
 
-import { Bot, X, Send } from "lucide-react";
+import Link from "next/link";
 
-const quickResponses: Record<string, string> = {
-  congestion:
-    "Port congestion increased during March 2025 due to elevated vessel clustering near docking terminals.",
+import { usePathname } from "next/navigation";
 
-  throughput: "Peak cargo throughput reached 10.2 MMT during May 2025.",
+import ReactMarkdown from "react-markdown";
 
-  detections:
-    "The AI detection system identified over 70 vessels across monitored observations.",
+import { Bot, Send, Sparkles, Expand, X } from "lucide-react";
 
-  confidence:
-    "Average detection confidence remained between 0.79 and 0.85 across all maritime observations.",
-};
+import { useAI } from "@/context/AIContext";
 
 export default function AIAssistant() {
+  const pathname = usePathname();
+
   const [open, setOpen] = useState(false);
 
-  const [input, setInput] = useState("");
+  const { messages, input, typing, setInput, sendMessage } = useAI();
 
-  const [messages, setMessages] = useState([
-    {
-      role: "assistant",
-      content:
-        "Hello. I am the HarborIQ intelligence assistant. Ask about detections, throughput, congestion, or analytics.",
-    },
-  ]);
-
-  const handleSend = () => {
-    if (!input.trim()) return;
-
-    const userMessage = {
-      role: "user",
-      content: input,
-    };
-
-    const lower = input.toLowerCase();
-
-    let response = "No intelligence insight available for that query yet.";
-
-    if (lower.includes("congestion")) {
-      response = quickResponses.congestion;
-    } else if (lower.includes("throughput")) {
-      response = quickResponses.throughput;
-    } else if (lower.includes("detection")) {
-      response = quickResponses.detections;
-    } else if (lower.includes("confidence")) {
-      response = quickResponses.confidence;
-    }
-
-    const assistantMessage = {
-      role: "assistant",
-      content: response,
-    };
-
-    setMessages((prev) => [...prev, userMessage, assistantMessage]);
-
-    setInput("");
-  };
+  if (pathname === "/dashboard/assistant") {
+    return null;
+  }
 
   return (
     <>
-      {/* Floating Button */}
-      <button
-        onClick={() => setOpen(!open)}
-        className="fixed bottom-6 right-6 z-50 w-16 h-16 rounded-full bg-cyan-500 hover:bg-cyan-400 transition shadow-2xl shadow-cyan-500/30 flex items-center justify-center text-black"
-      >
-        {open ? <X size={28} /> : <Bot size={28} />}
-      </button>
+      {!open && (
+        <button
+          onClick={() => setOpen(true)}
+          className="fixed right-0 top-1/2 -translate-y-1/2 z-50 group"
+        >
+          <div className="flex items-center">
+            <div className="bg-[#07111f] border border-cyan-500/20 border-r-0 rounded-l-2xl px-4 py-3 translate-x-24 group-hover:translate-x-0 transition-all duration-300 shadow-2xl">
+              <p className="text-cyan-400 text-sm font-medium whitespace-nowrap">
+                HarborIQ AI
+              </p>
+            </div>
 
-      {/* Panel */}
+            <div className="w-14 h-14 rounded-l-2xl bg-cyan-500 hover:bg-cyan-400 transition flex items-center justify-center text-black shadow-2xl shadow-cyan-500/30">
+              <Bot size={24} />
+            </div>
+          </div>
+        </button>
+      )}
+
       {open && (
-        <div className="fixed bottom-28 right-6 w-[380px] h-[600px] bg-[#0b1120] border border-white/10 rounded-3xl backdrop-blur-2xl shadow-2xl z-50 flex flex-col overflow-hidden">
-          {/* Header */}
-          <div className="p-6 border-b border-white/10">
+        <div className="fixed right-6 bottom-6 w-[420px] h-[700px] z-50 rounded-3xl border border-cyan-500/20 bg-[#07111f] shadow-2xl overflow-hidden flex flex-col backdrop-blur-xl">
+          {/* TOP */}
+
+          <div className="border-b border-white/10 p-6 flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-cyan-500 flex items-center justify-center text-black">
-                <Bot />
+              <div className="w-14 h-14 rounded-2xl bg-cyan-500 flex items-center justify-center text-black">
+                <Bot size={26} />
               </div>
 
               <div>
-                <h2 className="text-xl font-semibold text-white">
-                  HarborIQ AI
-                </h2>
+                <h2 className="text-2xl font-bold text-white">HarborIQ AI</h2>
 
                 <p className="text-sm text-gray-400">
                   Maritime Intelligence Assistant
                 </p>
               </div>
             </div>
+
+            <div className="flex items-center gap-3">
+              <Link
+                href="/dashboard/assistant"
+                className="w-11 h-11 rounded-2xl bg-white/5 hover:bg-white/10 transition flex items-center justify-center text-gray-300"
+              >
+                <Expand size={20} />
+              </Link>
+
+              <button
+                onClick={() => setOpen(false)}
+                className="w-11 h-11 rounded-2xl bg-red-500/10 hover:bg-red-500/20 transition flex items-center justify-center text-red-400"
+              >
+                <X size={20} />
+              </button>
+            </div>
           </div>
 
-          {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-6 space-y-4">
+          {/* CHAT */}
+
+          <div className="flex-1 overflow-y-auto p-6 space-y-5">
             {messages.map((message, index) => (
               <div
                 key={index}
-                className={`max-w-[85%] p-4 rounded-2xl text-sm leading-relaxed ${
-                  message.role === "assistant"
-                    ? "bg-white/5 border border-white/10 text-gray-200"
-                    : "bg-cyan-500 text-black ml-auto"
-                }`}
+                className={`
+                  max-w-[85%]
+                  p-5
+                  rounded-3xl
+                  text-sm
+                  leading-7
+                  overflow-hidden
+                  break-words
+                  whitespace-pre-wrap
+                  ${
+                    message.role === "assistant"
+                      ? "bg-white/[0.03] border border-white/10 text-gray-200"
+                      : "bg-cyan-500 text-black ml-auto"
+                  }
+                `}
               >
-                {message.content}
+                <ReactMarkdown>{message.content}</ReactMarkdown>
               </div>
             ))}
+
+            {typing && (
+              <div className="max-w-[85%] p-5 rounded-3xl bg-white/[0.03] border border-white/10 text-gray-400">
+                <div className="flex items-center gap-2">
+                  <Sparkles size={16} className="animate-pulse" />
+                  HarborIQ AI is analyzing...
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Input */}
-          <div className="p-4 border-t border-white/10">
+          {/* INPUT */}
+
+          <div className="border-t border-white/10 p-5">
             <div className="flex gap-3">
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask maritime intelligence..."
-                className="flex-1 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-white outline-none focus:border-cyan-400"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    sendMessage();
+                  }
+                }}
+                placeholder="Ask HarborIQ AI..."
+                className="
+                  flex-1
+                  bg-white/[0.03]
+                  border
+                  border-white/10
+                  rounded-2xl
+                  px-5
+                  py-4
+                  text-white
+                  outline-none
+                  focus:border-cyan-400
+                "
               />
 
               <button
-                onClick={handleSend}
-                className="w-12 h-12 rounded-2xl bg-cyan-500 hover:bg-cyan-400 transition flex items-center justify-center text-black"
+                onClick={sendMessage}
+                className="
+                  w-14
+                  h-14
+                  rounded-2xl
+                  bg-cyan-500
+                  hover:bg-cyan-400
+                  transition
+                  flex
+                  items-center
+                  justify-center
+                  text-black
+                  shadow-lg
+                  shadow-cyan-500/20
+                "
               >
-                <Send size={18} />
+                <Send size={20} />
               </button>
             </div>
           </div>

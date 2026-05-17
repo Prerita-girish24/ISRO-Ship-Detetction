@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends
 from app.config.database import database
+from app.schemas.profile_schema import ProfileSchema
 from app.middleware.auth_middleware import (
     get_current_user
 )
@@ -39,10 +40,16 @@ async def get_my_profile(
 
 @router.post("/save")
 async def save_profile(
-    profile_data: dict,
+    profile_data: ProfileSchema,
     current_user=Depends(get_current_user)
 ):
 
+    profile_data = profile_data.model_dump()
+    
+    # REMOVE _id IF IT EXISTS
+    profile_data.pop("_id", None)
+
+    # FORCE EMAIL FROM JWT
     profile_data["email"] = current_user["email"]
 
     existing_profile = await profiles_collection.find_one({

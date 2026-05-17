@@ -8,63 +8,111 @@ import { useState, useEffect } from "react";
 
 import { getRecentActivity, ActivityItem } from "@/lib/recentActivity";
 
+import { authFetch } from "@/lib/auth";
+
+type ProfileType = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: string;
+  organization: string;
+  country: string;
+};
+
+const defaultProfile: ProfileType = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  role: "",
+  organization: "",
+  country: "",
+};
+
 export default function DashboardPage() {
   const [activities] = useState<ActivityItem[]>(getRecentActivity());
 
-  const [profile, setProfile] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    role: "",
-    organization: "",
-    country: "",
-  });
+  const [profile, setProfile] = useState<ProfileType>(defaultProfile);
 
   const [showProfileForm, setShowProfileForm] = useState(false);
 
+  const [loading, setLoading] = useState(true);
+
+  // =========================
+  // LOAD PROFILE
+  // =========================
+
   useEffect(() => {
     const loadProfile = async () => {
-      const savedProfile = localStorage.getItem("harboriq-profile");
+      try {
+        const response = await authFetch("/profile/me", {
+          method: "GET",
+        });
 
-      if (savedProfile) {
-        const parsedProfile = JSON.parse(savedProfile);
+        const data = await response.json();
 
-        setProfile(parsedProfile);
-      } else {
-        setShowProfileForm(true);
+        if (response.ok && !data.message) {
+          setProfile({
+            ...defaultProfile,
+            ...data,
+          });
+
+          setShowProfileForm(false);
+        } else {
+          setShowProfileForm(true);
+        }
+      } catch (error) {
+        console.error("Failed to load profile:", error);
+      } finally {
+        setLoading(false);
       }
     };
 
     loadProfile();
   }, []);
 
+  // =========================
+  // SAVE PROFILE
+  // =========================
+
   const saveProfile = async () => {
     try {
-      const response = await fetch("http://127.0.0.1:8000/profile", {
+      const response = await authFetch("/profile/save", {
         method: "POST",
-
-        headers: {
-          "Content-Type": "application/json",
-        },
 
         body: JSON.stringify(profile),
       });
 
       const data = await response.json();
 
-      console.log(data);
-
-      localStorage.setItem("harboriq-profile", JSON.stringify(profile));
+      if (!response.ok) {
+        throw new Error(data.detail || "Failed to save profile");
+      }
 
       setShowProfileForm(false);
+
+      alert("Profile saved successfully");
     } catch (error) {
       console.error(error);
+
+      alert("Failed to save profile");
     }
   };
 
+  // =========================
+  // LOADING
+  // =========================
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-cyan-400">
+        Loading dashboard...
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-10">
-      {/* Profile Completion Modal */}
+      {/* PROFILE MODAL */}
       {showProfileForm && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-6">
           <div className="w-full max-w-2xl rounded-3xl border border-cyan-500/20 bg-[#07111f] p-8">
@@ -85,83 +133,28 @@ export default function DashboardPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <input
-                type="text"
-                placeholder="First Name"
-                value={profile.firstName}
-                onChange={(e) =>
-                  setProfile({
-                    ...profile,
-                    firstName: e.target.value,
-                  })
-                }
-                className="bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-4 outline-none focus:border-cyan-500"
-              />
-
-              <input
-                type="text"
-                placeholder="Last Name"
-                value={profile.lastName}
-                onChange={(e) =>
-                  setProfile({
-                    ...profile,
-                    lastName: e.target.value,
-                  })
-                }
-                className="bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-4 outline-none focus:border-cyan-500"
-              />
-
-              <input
-                type="email"
-                placeholder="Email Address"
-                value={profile.email}
-                onChange={(e) =>
-                  setProfile({
-                    ...profile,
-                    email: e.target.value,
-                  })
-                }
-                className="bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-4 outline-none focus:border-cyan-500"
-              />
-
-              <input
-                type="text"
-                placeholder="Role"
-                value={profile.role}
-                onChange={(e) =>
-                  setProfile({
-                    ...profile,
-                    role: e.target.value,
-                  })
-                }
-                className="bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-4 outline-none focus:border-cyan-500"
-              />
-
-              <input
-                type="text"
-                placeholder="Organization"
-                value={profile.organization}
-                onChange={(e) =>
-                  setProfile({
-                    ...profile,
-                    organization: e.target.value,
-                  })
-                }
-                className="bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-4 outline-none focus:border-cyan-500"
-              />
-
-              <input
-                type="text"
-                placeholder="Country"
-                value={profile.country}
-                onChange={(e) =>
-                  setProfile({
-                    ...profile,
-                    country: e.target.value,
-                  })
-                }
-                className="bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-4 outline-none focus:border-cyan-500"
-              />
+              {[
+                ["firstName", "First Name"],
+                ["lastName", "Last Name"],
+                ["email", "Email Address"],
+                ["role", "Role"],
+                ["organization", "Organization"],
+                ["country", "Country"],
+              ].map(([field, placeholder]) => (
+                <input
+                  key={field}
+                  type="text"
+                  placeholder={placeholder}
+                  value={profile[field as keyof ProfileType]}
+                  onChange={(e) =>
+                    setProfile({
+                      ...profile,
+                      [field]: e.target.value,
+                    })
+                  }
+                  className="bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-4 outline-none focus:border-cyan-500"
+                />
+              ))}
             </div>
 
             <button
@@ -174,14 +167,15 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Header */}
+      {/* HEADER */}
       <div>
         <p className="text-cyan-400 uppercase tracking-[0.3em] text-sm mb-4">
           HarborIQ Command Center
         </p>
 
         <h1 className="text-5xl font-bold">
-          Welcome back, {profile.firstName || "Research Analyst"}
+          Welcome back,{" "}
+          {profile.firstName ? profile.firstName : "Research Analyst"}
         </h1>
 
         <p className="text-gray-400 mt-4 text-lg max-w-3xl">
@@ -190,14 +184,12 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      {/* Quick Actions */}
+      {/* QUICK ACTIONS */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Explore Ports */}
         <Link href="/dashboard/ports">
           <div className="group bg-white/[0.03] border border-white/10 hover:border-cyan-500/30 rounded-3xl p-6 transition cursor-pointer hover:bg-cyan-500/[0.04]">
             <div className="flex items-center justify-between">
               <MapPinned className="text-cyan-400" size={30} />
-
               <ArrowRight className="text-gray-500 group-hover:text-cyan-400 transition" />
             </div>
 
@@ -210,12 +202,10 @@ export default function DashboardPage() {
           </div>
         </Link>
 
-        {/* Detection Activity */}
         <Link href="/dashboard/detections">
           <div className="group bg-white/[0.03] border border-white/10 hover:border-purple-500/30 rounded-3xl p-6 transition cursor-pointer hover:bg-purple-500/[0.04]">
             <div className="flex items-center justify-between">
               <Radar className="text-purple-400" size={30} />
-
               <ArrowRight className="text-gray-500 group-hover:text-purple-400 transition" />
             </div>
 
@@ -228,7 +218,6 @@ export default function DashboardPage() {
           </div>
         </Link>
 
-        {/* Recent Sessions */}
         <div className="bg-white/[0.03] border border-white/10 rounded-3xl p-6">
           <div className="flex items-center justify-between">
             <Clock3 className="text-white" size={30} />
@@ -243,7 +232,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Recent Activity */}
+      {/* RECENT ACTIVITY */}
       <div className="bg-white/[0.03] border border-white/10 rounded-3xl p-8">
         <div className="mb-8">
           <p className="text-cyan-400 uppercase tracking-[0.3em] text-sm">
@@ -281,11 +270,22 @@ export default function DashboardPage() {
             ))
           )}
         </div>
-        <div className="mt-6 flex justify-end"></div>
+
         <div className="mt-6 flex justify-end">
-          <button className="px-5 py-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 hover:bg-cyan-500/20 transition">
+          <Link
+            href="/dashboard/history"
+            className="
+px-5 py-3
+rounded-2xl
+bg-cyan-500/10
+border
+border-cyan-500/20
+text-cyan-300
+hover:bg-cyan-500/20
+transition"
+          >
             View Full History
-          </button>
+          </Link>
         </div>
       </div>
     </div>

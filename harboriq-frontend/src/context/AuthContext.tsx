@@ -2,14 +2,20 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 
+import { getToken, logout as authLogout } from "@/lib/auth";
+
 type AuthContextType = {
   isAuthenticated: boolean;
   loading: boolean;
+  refreshAuth: () => void;
+  logout: () => void;
 };
 
 const AuthContext = createContext<AuthContextType>({
   isAuthenticated: false,
   loading: true,
+  refreshAuth: () => {},
+  logout: () => {},
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -17,18 +23,46 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const [loading, setLoading] = useState(true);
 
+  // =========================
+  // CHECK AUTH
+  // =========================
+
+  const checkAuth = () => {
+    const token = getToken();
+
+    setIsAuthenticated(!!token);
+
+    setLoading(false);
+  };
+
+  // =========================
+  // REFRESH AUTH
+  // =========================
+
+  const refreshAuth = () => {
+    checkAuth();
+  };
+
+  // =========================
+  // LOGOUT
+  // =========================
+
+  const logout = () => {
+    authLogout();
+
+    setIsAuthenticated(false);
+  };
+
+  // =========================
+  // INITIAL LOAD
+  // =========================
+
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (typeof window !== "undefined") {
-        const token = localStorage.getItem("harboriq-token");
+    const initializeAuth = async () => {
+      checkAuth();
+    };
 
-        setIsAuthenticated(!!token);
-      }
-
-      setLoading(false);
-    }, 0);
-
-    return () => clearTimeout(timer);
+    initializeAuth();
   }, []);
 
   return (
@@ -36,6 +70,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         isAuthenticated,
         loading,
+        refreshAuth,
+        logout,
       }}
     >
       {children}
