@@ -44,6 +44,10 @@ from app.routes.history_routes import (
 router as history_router
 )
 
+from app.routes.report_routes import (
+    router as report_router
+)
+
 app = FastAPI()
 
 
@@ -144,4 +148,10 @@ app.include_router(
 history_router,
 prefix="/api/history",
 tags=["History"]
+)
+
+app.include_router(
+    report_router,
+    prefix="/api/reports",
+    tags=["Reports"]
 )

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-
 import { useRouter, usePathname } from "next/navigation";
+import { useState, useEffect, ReactNode } from "react";
 
 import { AIProvider } from "@/context/AIContext";
 
@@ -11,10 +11,7 @@ import { LayoutDashboard, Map, Ship, Bot, LogOut } from "lucide-react";
 import { logout, authFetch } from "@/lib/auth";
 
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
-
 import AIAssistant from "@/components/assistant/AIAssistant";
-
-import { useState, useEffect } from "react";
 
 type ProfileType = {
   firstName: string;
@@ -36,18 +33,18 @@ const defaultProfile: ProfileType = {
   username: "",
 };
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+type DashboardLayoutProps = {
+  children: ReactNode;
+};
+
+export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const router = useRouter();
 
   const pathname = usePathname();
 
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
 
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState<boolean>(false);
 
   const [profile, setProfile] = useState<ProfileType>(defaultProfile);
 
@@ -56,7 +53,7 @@ export default function DashboardLayout({
   // =========================
 
   useEffect(() => {
-    const loadProfile = async () => {
+    const loadProfile = async (): Promise<void> => {
       try {
         const response = await authFetch("/profile/me", {
           method: "GET",
@@ -82,7 +79,7 @@ export default function DashboardLayout({
   // LOGOUT
   // =========================
 
-  const handleLogout = async () => {
+  const handleLogout = async (): Promise<void> => {
     try {
       logout();
 
@@ -98,7 +95,7 @@ export default function DashboardLayout({
   // NAVIGATION STYLE
   // =========================
 
-  const navItemClass = (active: boolean) =>
+  const navItemClass = (active: boolean): string =>
     `w-full flex items-center gap-3 px-4 py-3 rounded-2xl border transition
     ${
       active
@@ -109,7 +106,7 @@ export default function DashboardLayout({
   return (
     <ProtectedRoute>
       <AIProvider>
-        <div className="min-h-screen bg-black text-white flex overflow-hidden">
+        <div className="min-h-screen bg-[#020617] text-white flex overflow-hidden">
           {/* SIDEBAR */}
           <aside
             className={`
@@ -306,7 +303,9 @@ export default function DashboardLayout({
             </header>
 
             {/* CONTENT */}
-            <div className="flex-1 p-4 md:p-8 overflow-y-auto">{children}</div>
+            <div className="flex-1 p-4 md:p-8 overflow-x-hidden overflow-y-auto">
+              {children}
+            </div>
           </main>
         </div>
 

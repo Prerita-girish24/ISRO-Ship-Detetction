@@ -1,13 +1,9 @@
 "use client";
 
 import Link from "next/link";
-
 import { useRouter } from "next/navigation";
-
 import { useAuth } from "@/context/AuthContext";
-
 import { authFetch } from "@/lib/auth";
-
 import { useEffect, useState } from "react";
 
 type ProfileType = {
@@ -24,10 +20,6 @@ export default function Navbar() {
     firstName: "",
     username: "",
   });
-
-  // =========================
-  // LOAD PROFILE
-  // =========================
 
   useEffect(() => {
     const loadProfile = async () => {
